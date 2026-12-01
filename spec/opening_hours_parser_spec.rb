@@ -40,6 +40,27 @@ RSpec.describe OpeningHoursConverter::OpeningHoursParser, '#parse' do
   it 'off' do
     expect(parsed_rebuilt).to eql(test_string)
   end
+
+  # The builder writes a day range inside one month as "Dec 06-31", the end month
+  # left out. Next to another range, in the list a closing over New Year gives,
+  # the parser read "31" as the end month and failed on a NoMethodError.
+  it 'Jan 01-Mar 14,Dec 06-31 off' do
+    expect(parsed_rebuilt).to eql(test_string)
+  end
+  it 'Jan 01-Mar 14,Dec 06-31 off "Fermeture"' do
+    expect(parsed_rebuilt).to eql(test_string)
+  end
+  it 'Dec 06-31,Jan 01-Mar 14 off' do
+    expect(parsed_rebuilt).to eql('Jan 01-Mar 14,Dec 06-31 off')
+  end
+  it 'reads back what it builds from a closing over New Year' do
+    parser = OpeningHoursConverter::OpeningHoursParser.new
+    builder = OpeningHoursConverter::OpeningHoursBuilder.new
+    built = builder.build(parser.parse('Dec 6-Mar 14 off'))
+
+    expect(built).to eql('Jan 01-Mar 14,Dec 06-31 off')
+    expect(builder.build(parser.parse(built))).to eql(built)
+  end
   it 'PH,Su 10:00-11:00' do
     expect(parsed_rebuilt).to eql(test_string)
   end
