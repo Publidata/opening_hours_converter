@@ -629,8 +629,15 @@ module OpeningHoursConverter
           start_month = start_month_day[0...3]
           start_day = start_month_day[4...start_month_day.length]&.to_i
 
-          end_month = end_month_day[0...3]
-          end_day = end_month_day[4...end_month_day.length]&.to_i
+          # "Dec 06-31": a day range within one month, its end month left out, as
+          # the builder writes it.
+          if end_month_day.match?(/\A\d+\z/)
+            end_month = start_month
+            end_day = end_month_day.to_i
+          else
+            end_month = end_month_day[0...3]
+            end_day = end_month_day[4...end_month_day.length]&.to_i
+          end
 
           from = {
             month: OSM_MONTHS.find_index(start_month.capitalize) + 1,
